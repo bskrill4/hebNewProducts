@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Fresh Drop · New at H‑E‑B</title>
+  <meta name="description" content="See what's new on the shelves at your H‑E‑B store this week." />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#fbf6ef" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.heb.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to products</a>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Fresh Drop home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="19" r="10" fill="var(--accent)"/><path d="M16 9c0-4 3-6 7-6-0.5 4-3 6-7 6z" fill="var(--fresh)"/><path d="M16 9c-1-2.5-3-3.5-5.5-3.5" stroke="var(--fresh)" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <span>Fresh&nbsp;Drop</span>
+    </a>
+    <button class="store-pill" id="storePill" type="button" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="currentColor"/></svg>
+      <span id="storePillName">Choose store</span>
+      <span class="pill-change">Change</span>
+    </button>
+  </header>
+
+  <div class="demo-banner" id="demoBanner" hidden>Demo data. These products are made up; run without <code>DEMO=1</code> for live H‑E‑B data.</div>
+
+  <main id="main">
+    <!-- Landing: no store chosen yet -->
+    <section class="landing" id="landing" hidden>
+      <p class="eyebrow" data-week></p>
+      <h1 class="display">What just landed<br />on <em>your</em> shelves.</h1>
+      <p class="lede">Pick your H‑E‑B and see every new product that hit the store this week, with prices.</p>
+      <div class="store-search store-search--hero">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="heroStoreInput" type="search" inputmode="search" autocomplete="off" placeholder="ZIP code or city, e.g. 78704" aria-label="Find a store by ZIP or city" aria-controls="heroStoreResults" />
+      </div>
+      <ul class="store-results" id="heroStoreResults" role="listbox" aria-label="Stores"></ul>
+    </section>
+
+    <!-- Store view -->
+    <section class="feed" id="feed" hidden>
+      <div class="hero">
+        <p class="eyebrow" data-week></p>
+        <h1 class="display display--feed">New this week at <span id="storeTitle" class="store-title">your store</span></h1>
+        <p class="meta" id="feedMeta" aria-live="polite"></p>
+      </div>
+
+      <div class="toolbar" id="toolbar">
+        <div class="toolbar-row">
+          <label class="filter-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="filterInput" type="search" placeholder="Filter products" aria-label="Filter products" autocomplete="off" />
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+          <button class="toggle" id="saleToggle" type="button" aria-pressed="false">On sale</button>
+          <label class="sort">
+            <span class="visually-hidden">Sort</span>
+            <select id="sortSelect">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="name">Name A–Z</option>
+              <option value="brand">Brand</option>
+            </select>
+          </label>
+        </div>
+        <div class="chips" id="chips" role="toolbar" aria-label="Categories"></div>
+      </div>
+
+      <div class="grid" id="grid" aria-live="polite" aria-busy="false"></div>
+      <div class="state" id="state" hidden></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Not affiliated with H‑E‑B. Product data comes from heb.com and is cached in memory only; nothing is saved.</p>
+  </footer>
+
+  <dialog class="picker" id="picker" aria-labelledby="pickerTitle">
+    <form method="dialog" class="picker-head">
+      <h2 id="pickerTitle">Choose a store</h2>
+      <button class="icon-btn" value="close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+    <div class="store-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="pickerInput" type="search" autocomplete="off" placeholder="ZIP code or city" aria-label="Find a store by ZIP or city" aria-controls="pickerResults" />
+    </div>
+    <ul class="store-results" id="pickerResults" role="listbox" aria-label="Stores"></ul>
+  </dialog>
+
+  <template id="cardTpl">
+    <a class="card" target="_blank" rel="noopener">
+      <div class="card-media">
+        <span class="badge badge--new">New</span>
+        <img loading="lazy" decoding="async" alt="" />
+      </div>
+      <div class="card-body">
+        <p class="card-brand"></p>
+        <h3 class="card-name"></h3>
+        <p class="card-size"></p>
+        <div class="card-price">
+          <span class="price"></span>
+          <s class="was"></s>
+          <span class="unit"></span>
+        </div>
+      </div>
+    </a>
+  </template>
+</body>
+</html>
